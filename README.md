@@ -10,33 +10,12 @@ A Python **Portfolio Optimization Engine** that compares Markowitz mean-variance
 
 ## Features
 
-1. **Historical Data Fetching**
-   - Download daily prices for any tickers using `yfinance`, up to the latest close.
-   - Data is cached locally so repeated runs are fast.
-
-2. **Markowitz Mean-Variance Optimization**
-   - Balances expected return against portfolio volatility.
-   - Long-only, fully invested, with a maximum weight per asset.
-
-3. **CVaR (Tail-Risk) Optimization**
-   - Minimizes the average loss in the worst 5% of scenarios.
-   - Solved as a convex problem with `CVXPY`.
-
-4. **Monte Carlo Simulation**
-   - Simulates thousands of future scenarios from historical data.
-   - Feeds the CVaR optimizer and stress-tests portfolios (VaR, CVaR, chance of loss).
-
-5. **Walk-Forward Backtest**
-   - Rebalances monthly using only past data, with trading costs.
-   - Key metrics:
-     - Sharpe Ratio
-     - Max Drawdown
-     - Turnover
-   - Compared against an equal-weight baseline.
-
-6. **Streamlit Dashboard**
-   - Today's optimal weights, backtest charts and Monte Carlo results.
-   - All settings adjustable from the sidebar.
+1. **Historical Data Fetching** with `yfinance`, cached locally
+2. **Markowitz Mean-Variance Optimization** balancing return against volatility
+3. **CVaR (Tail-Risk) Optimization** minimizing losses in the worst 5% of scenarios
+4. **Monte Carlo Simulation** of future scenarios for CVaR and stress testing
+5. **Walk-Forward Backtest** with Sharpe, max drawdown and turnover vs an equal-weight baseline
+6. **Streamlit Dashboard** to explore weights, backtests and simulations
 
 ---
 
