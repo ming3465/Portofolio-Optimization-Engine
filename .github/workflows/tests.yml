@@ -11,11 +11,17 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 commit hashes, which actions/checkout
+      # cannot clone, so the code is fetched with plain git instead.
+      - name: Check out code
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth 1 origin "${{ github.sha }}"
+          git checkout --detach FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
       - run: pip install -r requirements.txt
       # Tests use synthetic data and a mocked download, so no network is needed.
       - run: pytest -q
