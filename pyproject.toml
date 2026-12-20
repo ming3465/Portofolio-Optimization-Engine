@@ -7,7 +7,7 @@ name = "portopt"
 version = "0.1.0"
 description = "Portfolio optimization engine: Markowitz mean-variance vs CVaR, with walk-forward backtesting and Monte Carlo stress testing."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
