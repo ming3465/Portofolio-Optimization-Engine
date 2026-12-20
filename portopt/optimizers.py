@@ -96,3 +96,58 @@ def markowitz_weights(
     problem = cp.Problem(objective, _base_constraints(w, _feasible_cap(max_weight, n)))
     _solve(problem)
     return _clean(w.value, returns.columns)
+
+
+# ---------------------------------------------------------------------------
+# CVaR (tail risk)
+# ---------------------------------------------------------------------------
+
+def cvar_weights(
+    scenarios: np.ndarray,
+    columns,
+    beta: float = 0.95,
+    risk_aversion: float = 1.0,
+    max_weight: float = 0.4,
+) -> pd.Series:
+    """Portfolio that protects against the worst outcomes.
+
+    ``scenarios`` is an (n_scenarios, n_assets) array of possible future
+    returns, for example from :mod:`portopt.monte_carlo`.
+
+    CVaR at level beta = the average loss in the worst (1 - beta) share of
+    scenarios. With beta = 0.95 that is "the average of the worst 5%".
+
+    Variance treats upside and downside the same; CVaR only looks at the bad
+    tail, which is what investors actually worry about.
+
+    It is solved as a linear program (Rockafellar & Uryasev, 2000):
+
+    maximize    mean' w  -  risk_aversion * CVaR
+    where       CVaR = alpha + 1 / ((1 - beta) * S) * sum(u_s)
+    subject to  u_s >= loss_s - alpha,  u_s >= 0     (u_s: loss beyond alpha)
+                loss_s = -scenario_s' w
+                sum(w) = 1,  0 <= w <= max_weight
+
+    At the optimum, ``alpha`` equals the VaR (the cut-off for the worst tail).
+    """
+    scenarios = np.asarray(scenarios, dtype=float)
+    n_scen, n = scenarios.shape
+    w = cp.Variable(n)
+    alpha = cp.Variable()
+    excess = cp.Variable(n_scen, nonneg=True)
+
+    losses = -scenarios @ w
+    cvar = alpha + cp.sum(excess) / ((1.0 - beta) * n_scen)
+    expected = scenarios.mean(axis=0) @ w
+
+    constraints = _base_constraints(w, _feasible_cap(max_weight, n)) + [excess >= losses - alpha]
+    problem = cp.Problem(cp.Maximize(expected - risk_aversion * cvar), constraints)
+    _solve(problem)
+    return _clean(w.value, columns)
+
+
+def portfolio_cvar(scenarios: np.ndarray, weights, beta: float = 0.95) -> float:
+    """Empirical CVaR (as a positive loss) of a portfolio over scenarios."""
+    port = np.asarray(scenarios, dtype=float) @ np.asarray(weights, dtype=float)
+    cutoff = np.quantile(port, 1.0 - beta)
+    return float(-port[port <= cutoff].mean())
